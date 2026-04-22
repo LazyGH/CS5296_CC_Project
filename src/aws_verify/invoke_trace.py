@@ -12,13 +12,18 @@ from src.aws_verify.lambda_client import LambdaVerifierClient
 class VerificationTraceRunner:
     client: LambdaVerifierClient
     gaps_s: list[int]
+    verbose: bool = True
 
     def run(self) -> pd.DataFrame:
         rows: list[dict[str, object]] = []
         for index, gap_s in enumerate(self.gaps_s, start=1):
             if index > 1:
+                if self.verbose:
+                    print(f"[aws] waiting {gap_s}s before invocation {index}")
                 time.sleep(gap_s)
             started_at = time.time()
+            if self.verbose:
+                print(f"[aws] invoking step={index} gap_s={gap_s}")
             response = self.client.invoke({"gap_s": gap_s, "step": index})
             rows.append(
                 {
@@ -30,4 +35,6 @@ class VerificationTraceRunner:
                     "body": response.get("body"),
                 }
             )
+            if self.verbose:
+                print(f"[aws] step={index} status={response.get('status_code')}")
         return pd.DataFrame(rows)

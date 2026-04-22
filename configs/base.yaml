@@ -10,35 +10,35 @@ local:
   latency_ms: 80
   noise_ms: 5
 remote:
-  warm_exec_ms: 25
+  warm_exec_ms: 15
 coldstart:
-  idle_gap_bins_s: [30, 120, 600]
-  probabilities: [0.05, 0.15, 0.4, 0.75]
-  cold_start_extra_ms: 400
+  idle_gap_bins_s: [20, 60, 300]
+  probabilities: [0.02, 0.10, 0.35, 0.80]
+  cold_start_extra_ms: 800
 network:
-  base_delay_ms: 25
-  jitter_ms: 10
-  burst_penalty_ms: 60
-  burst_probability: 0.1
-  burst_length_range: [3, 8]
-  spike_probability: 0.05
-  spike_penalty_ms: 90
-  packet_loss_probability: 0.01
-  retry_penalty_ms: 120
+  base_delay_ms: 18
+  jitter_ms: 18
+  burst_penalty_ms: 120
+  burst_probability: 0.2
+  burst_length_range: [3, 10]
+  spike_probability: 0.1
+  spike_penalty_ms: 120
+  packet_loss_probability: 0.02
+  retry_penalty_ms: 180
 schedule:
   schedule_type: mixed
-  total_invocations: 300
-  periodic_gap_ms: 15000
-  periodic_jitter_ms: 1200
-  burst_size_range: [6, 16]
-  burst_gap_ms_range: [120, 600]
-  idle_gap_ms_range: [90000, 720000]
+  total_invocations: 400
+  periodic_gap_ms: 10000
+  periodic_jitter_ms: 1500
+  burst_size_range: [4, 12]
+  burst_gap_ms_range: [100, 500]
+  idle_gap_ms_range: [120000, 1200000]
   mixed_segment_types: [periodic, bursty, long_idle]
-  mixed_segment_weights: [0.4, 0.35, 0.25]
+  mixed_segment_weights: [0.25, 0.25, 0.50]
 policy:
   ema_alpha: 0.3
   jitter_window: 10
-  jitter_penalty_lambda: 1.0
-  hysteresis_ms: 20
+  jitter_penalty_lambda: 0.3
+  hysteresis_ms: 5
   static_threshold_ms: 60
   support_warning_threshold: 3

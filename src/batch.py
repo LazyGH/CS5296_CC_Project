@@ -18,6 +18,7 @@ def run_batch(base_config_path: str, scenario_paths: list[str] | None = None) ->
     )
     batch_root = Path("outputs/runs") / f"batch_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}"
     batch_root.mkdir(parents=True, exist_ok=False)
+    print(f"[batch] output={batch_root}")
 
     summary_frames: list[pd.DataFrame] = []
     run_dirs: list[str] = []
@@ -25,9 +26,10 @@ def run_batch(base_config_path: str, scenario_paths: list[str] | None = None) ->
         config = load_config(base_config_path, scenario_file)
         scenario_dir = batch_root / config.experiment_name
         scenario_dir.mkdir(parents=True, exist_ok=True)
+        print(f"[batch] scenario={config.experiment_name} seeds={config.seeds}")
         for seed in config.seeds:
             run_dir = scenario_dir / f"seed_{seed}"
-            artifacts = run_single_experiment(config=config, seed=seed, output_dir=run_dir)
+            artifacts = run_single_experiment(config=config, seed=seed, output_dir=run_dir, verbose=True)
             summary_frames.append(artifacts.summary_df)
             run_dirs.append(str(artifacts.output_dir))
 
@@ -38,4 +40,5 @@ def run_batch(base_config_path: str, scenario_paths: list[str] | None = None) ->
     plot_p95_p99(aggregate.rename(columns={"policy_name": "policy_name"}), batch_root / "aggregate_p95_p99.png")
     plot_bad_decisions(aggregate.fillna(0), batch_root / "aggregate_bad_decisions.png")
     (batch_root / "runs.txt").write_text("\n".join(run_dirs), encoding="utf-8")
+    print("[batch] wrote summary_all.csv, aggregate_summary.csv, aggregate plots, and runs.txt")
     return batch_root

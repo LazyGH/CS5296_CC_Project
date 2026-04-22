@@ -45,19 +45,28 @@ def run_single_experiment(
     config: ExperimentConfig,
     seed: int,
     output_dir: str | Path | None = None,
+    verbose: bool = True,
 ) -> RunArtifacts:
     scenario_name = config.experiment_name
     root = Path(config.output_root)
     target_dir = Path(output_dir) if output_dir is not None else make_run_directory(root, config.experiment_name, scenario_name, seed)
     target_dir.mkdir(parents=True, exist_ok=True)
+    if verbose:
+        print(f"[run] scenario={scenario_name} seed={seed} output={target_dir}")
 
     write_config(config, target_dir / "config.yaml")
+    if verbose:
+        print("[run] wrote config.yaml")
     schedule_df = ScheduleGenerator(config.schedule, seed).generate()
     save_schedule_csv(schedule_df, str(target_dir / "schedule.csv"))
+    if verbose:
+        print(f"[run] generated schedule.csv with {len(schedule_df)} invocations")
 
     invocation_frames: list[pd.DataFrame] = []
     summary_rows: list[dict[str, object]] = []
     for policy_name in config.policies:
+        if verbose:
+            print(f"[run] evaluating policy={policy_name}")
         policy = POLICY_REGISTRY[policy_name](config)
         result = run_policy_simulation(config, policy, schedule_df, seed, scenario_name)
         invocation_frames.append(result.invocations)
@@ -74,6 +83,14 @@ def run_single_experiment(
     plot_bad_decisions(summary_df, target_dir / "bad_decisions.png")
     write_notes(config, summary_df, target_dir / "notes.md")
     write_markdown_summary(summary_df, target_dir / "summary.md")
+    if verbose:
+        best_row = summary_df.sort_values("p95_latency_ms").iloc[0]
+        print(
+            "[run] completed policies="
+            f"{len(config.policies)} best_p95={best_row['policy_name']} "
+            f"p95={best_row['p95_latency_ms']:.2f}ms"
+        )
+        print("[run] wrote invocations.csv, summary.csv, summary_aggregate.csv, plots, and notes.md")
 
     return RunArtifacts(
         output_dir=target_dir,
