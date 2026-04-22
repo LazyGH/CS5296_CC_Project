@@ -1,0 +1,15 @@
+experiment_name: long_idle
+network:
+  base_delay_ms: 30
+  jitter_ms: 8
+  burst_penalty_ms: 30
+  burst_probability: 0.05
+  spike_probability: 0.02
+  spike_penalty_ms: 50
+coldstart:
+  cold_start_extra_ms: 550
+  probabilities: [0.1, 0.25, 0.55, 0.85]
+schedule:
+  schedule_type: long_idle
+  total_invocations: 220
+  idle_gap_ms_range: [180000, 900000]
