@@ -27,7 +27,7 @@ network:
   retry_penalty_ms: 180
 schedule:
   schedule_type: mixed
-  total_invocations: 400
+  total_invocations: 1000
   periodic_gap_ms: 10000
   periodic_jitter_ms: 1500
   burst_size_range: [4, 12]

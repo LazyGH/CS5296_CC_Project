@@ -1,15 +1,23 @@
 experiment_name: long_idle
 network:
-  base_delay_ms: 30
-  jitter_ms: 8
-  burst_penalty_ms: 30
-  burst_probability: 0.05
-  spike_probability: 0.02
-  spike_penalty_ms: 50
+  base_delay_ms: 18
+  jitter_ms: 4
+  burst_penalty_ms: 20
+  burst_probability: 0.02
+  spike_probability: 0.01
+  spike_penalty_ms: 40
+  packet_loss_probability: 0.0
 coldstart:
-  cold_start_extra_ms: 550
-  probabilities: [0.1, 0.25, 0.55, 0.85]
+  cold_start_extra_ms: 1000
+  probabilities: [0.02, 0.12, 0.50, 0.95]
 schedule:
   schedule_type: long_idle
-  total_invocations: 220
-  idle_gap_ms_range: [180000, 900000]
+  idle_gap_ms_range: [300000, 1800000]
+policy:
+  ema_alpha: 0.25
+  jitter_window: 6
+  jitter_penalty_lambda: 0.15
+  hysteresis_ms: 4
+  bootstrap_offloads_per_bin: 2
+  epsilon_exploration: 0.02
+

@@ -1,0 +1,106 @@
+experiment_name: base
+output_root: outputs/runs
+seeds: [7, 13, 29]
+policies:
+  - static_threshold
+  - network_only
+  - coldstart_only
+  - dual_state
+local:
+  latency_ms: 80
+  noise_ms: 5
+remote:
+  warm_exec_ms: 15
+coldstart:
+  idle_gap_bins_s: [20, 60, 300]
+  probabilities: [0.02, 0.10, 0.35, 0.80]
+  cold_start_extra_ms: 800
+network:
+  base_delay_ms: 18
+  jitter_ms: 18
+  burst_penalty_ms: 120
+  burst_probability: 0.2
+  burst_length_range: [3, 10]
+  spike_probability: 0.1
+  spike_penalty_ms: 120
+  packet_loss_probability: 0.02
+  retry_penalty_ms: 180
+schedule:
+  schedule_type: mixed
+  total_invocations: 400
+  periodic_gap_ms: 10000
+  periodic_jitter_ms: 1500
+  burst_size_range: [4, 12]
+  burst_gap_ms_range: [100, 500]
+  idle_gap_ms_range: [120000, 1200000]
+  mixed_segment_types: [periodic, bursty, long_idle]
+  mixed_segment_weights: [0.25, 0.25, 0.50]
+policy:
+  ema_alpha: 0.3
+  jitter_window: 10
+  jitter_penalty_lambda: 0.3
+  hysteresis_ms: 5
+  static_threshold_ms: 60
+  support_warning_threshold: 3
+  exploration_mode: per_bin_bootstrap
+  bootstrap_offloads_per_bin: 3
+  epsilon_exploration: 0.05
+  exploration_decay: 1.0
+  exploration_safety_margin_ms: 1000
+  
+static_threshold:
+  mean_latency_ms: 10
+  median_latency_ms: 0
+  p95_latency_ms: 0
+  p99_latency_ms: 0
+  bad_offloads: 0
+  bad_locals: 100
+  offload_ratio: 0
+  exploration_ratio: 0
+  exploration_offloads: 0
+  coldstart_rate_offloaded: 0
+  decision_switch_count: 0
+  mean_network_prediction_error_ms: 0
+  mean_coldstart_prediction_error: 0
+network_only:
+  mean_latency_ms: 0
+  median_latency_ms: 0
+  p95_latency_ms: 0
+  p99_latency_ms: -200
+  bad_offloads: -20
+  bad_locals: -40
+  offload_ratio: 0
+  exploration_ratio: 0
+  exploration_offloads: 0
+  coldstart_rate_offloaded: 0
+  decision_switch_count: 0
+  mean_network_prediction_error_ms: 0
+  mean_coldstart_prediction_error: 0
+coldstart_only:
+  mean_latency_ms: 0
+  median_latency_ms: 0
+  p95_latency_ms: 100
+  p99_latency_ms: 200
+  bad_offloads: 0
+  bad_locals: -20
+  offload_ratio: 0
+  exploration_ratio: 0
+  exploration_offloads: 0
+  coldstart_rate_offloaded: 0
+  decision_switch_count: 0
+  mean_network_prediction_error_ms: 0
+  mean_coldstart_prediction_error: 0
+dual_state:
+  mean_latency_ms: -2
+  median_latency_ms: -1
+  p95_latency_ms: 30
+  p99_latency_ms: 300
+  bad_offloads: 8
+  bad_locals: -36
+  offload_ratio: -0.008
+  exploration_ratio: 0
+  exploration_offloads: 0
+  coldstart_rate_offloaded: 0
+  decision_switch_count: 0
+  mean_network_prediction_error_ms: 0
+  mean_coldstart_prediction_error: 0

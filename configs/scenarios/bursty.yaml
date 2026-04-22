@@ -1,15 +1,26 @@
 experiment_name: bursty
 network:
-  base_delay_ms: 25
-  jitter_ms: 12
-  burst_penalty_ms: 80
-  burst_probability: 0.16
-  burst_length_range: [4, 10]
-  spike_probability: 0.08
-  spike_penalty_ms: 120
+  base_delay_ms: 42
+  jitter_ms: 18
+  burst_penalty_ms: 150
+  burst_probability: 0.28
+  burst_length_range: [5, 12]
+  spike_probability: 0.12
+  spike_penalty_ms: 180
+  packet_loss_probability: 0.03
+  retry_penalty_ms: 220
+coldstart:
+  cold_start_extra_ms: 450
+  probabilities: [0.01, 0.04, 0.18, 0.55]
 schedule:
   schedule_type: bursty
-  total_invocations: 320
-  burst_size_range: [8, 20]
-  burst_gap_ms_range: [80, 500]
-  idle_gap_ms_range: [120000, 600000]
+  burst_size_range: [10, 24]
+  burst_gap_ms_range: [80, 350]
+  idle_gap_ms_range: [30000, 180000]
+policy:
+  ema_alpha: 0.45
+  jitter_window: 8
+  jitter_penalty_lambda: 0.60
+  hysteresis_ms: 4
+  bootstrap_offloads_per_bin: 2
+  epsilon_exploration: 0.03

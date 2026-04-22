@@ -1,0 +1,17 @@
+experiment_name: stable
+network:
+  base_delay_ms: 20
+  jitter_ms: 4
+  burst_penalty_ms: 20
+  burst_probability: 0.03
+  spike_probability: 0.01
+  spike_penalty_ms: 40
+  packet_loss_probability: 0.0
+coldstart:
+  cold_start_extra_ms: 250
+  probabilities: [0.03, 0.08, 0.25, 0.55]
+schedule:
+  schedule_type: periodic
+  total_invocations: 240
+  periodic_gap_ms: 12000
+  periodic_jitter_ms: 500
