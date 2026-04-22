@@ -50,6 +50,15 @@ class LaplaceColdStartEstimator:
         low_support = total < self.support_warning_threshold
         return probability, bin_index, low_support
 
+    def get_total_count(self, bin_id: int) -> int:
+        return self.total_counts[bin_id]
+
+    def get_cold_count(self, bin_id: int) -> int:
+        return self.cold_counts[bin_id]
+
+    def get_support(self, bin_id: int) -> int:
+        return self.get_total_count(bin_id)
+
     def update(self, idle_gap_ms: float | None, was_cold: bool) -> None:
         bin_index = gap_to_bin_index(idle_gap_ms, self.bins_s)
         self.total_counts[bin_index] += 1

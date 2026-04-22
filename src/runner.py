@@ -67,7 +67,7 @@ def run_single_experiment(
     for policy_name in config.policies:
         if verbose:
             print(f"[run] evaluating policy={policy_name}")
-        policy = POLICY_REGISTRY[policy_name](config)
+        policy = POLICY_REGISTRY[policy_name](config, seed=seed)
         result = run_policy_simulation(config, policy, schedule_df, seed, scenario_name)
         invocation_frames.append(result.invocations)
         summary_rows.append(result.summary)

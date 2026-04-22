@@ -1,0 +1,49 @@
+experiment_name: base
+output_root: outputs/runs
+seeds: [7, 13, 29]
+policies:
+  - static_threshold
+  - network_only
+  - coldstart_only
+  - dual_state
+local:
+  latency_ms: 80
+  noise_ms: 5
+remote:
+  warm_exec_ms: 15
+coldstart:
+  idle_gap_bins_s: [20, 60, 300]
+  probabilities: [0.02, 0.10, 0.35, 0.80]
+  cold_start_extra_ms: 500
+network:
+  base_delay_ms: 18
+  jitter_ms: 22
+  burst_penalty_ms: 120
+  burst_probability: 0.25
+  burst_length_range: [3, 10]
+  spike_probability: 0.15
+  spike_penalty_ms: 120
+  packet_loss_probability: 0.02
+  retry_penalty_ms: 180
+schedule:
+  schedule_type: mixed
+  total_invocations: 1000
+  periodic_gap_ms: 10000
+  periodic_jitter_ms: 1500
+  burst_size_range: [4, 12]
+  burst_gap_ms_range: [100, 500]
+  idle_gap_ms_range: [120000, 1200000]
+  mixed_segment_types: [periodic, bursty, long_idle]
+  mixed_segment_weights: [0.4, 0.35, 0.25]
+policy:
+  ema_alpha: 0.3
+  jitter_window: 10
+  jitter_penalty_lambda: 0.5
+  hysteresis_ms: 3
+  static_threshold_ms: 60
+  support_warning_threshold: 3
+  exploration_mode: per_bin_bootstrap
+  bootstrap_offloads_per_bin: 8
+  epsilon_exploration: 0.1
+  exploration_decay: 1.0
+  exploration_safety_margin_ms: 1000

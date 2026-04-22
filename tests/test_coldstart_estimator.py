@@ -24,3 +24,6 @@ def test_laplace_smoothed_probability() -> None:
     probability, _, low_support = estimator.estimate(200_000)
     assert probability == 0.5
     assert not low_support
+    assert estimator.get_total_count(2) == 2
+    assert estimator.get_cold_count(2) == 1
+    assert estimator.get_support(2) == 2

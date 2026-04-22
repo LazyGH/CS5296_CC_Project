@@ -72,6 +72,11 @@ Top-level items:
 - `hysteresis_ms`: fixed margin that remote latency must beat before the policy offloads.
 - `static_threshold_ms`: network delay threshold used by `static_threshold`.
 - `support_warning_threshold`: minimum per-bin sample support before the cold-start estimator stops flagging low support.
+- `exploration_mode`: cold-start exploration strategy. Use `disabled`, `per_bin_bootstrap`, or `epsilon_greedy`.
+- `bootstrap_offloads_per_bin`: number of forced exploratory offloads per idle-gap bin when `exploration_mode` is `per_bin_bootstrap`.
+- `epsilon_exploration`: random exploration probability when `exploration_mode` is `epsilon_greedy`.
+- `exploration_decay`: multiplicative decay applied to epsilon after each decision.
+- `exploration_safety_margin_ms`: exploration is blocked if predicted remote latency is more than this margin above local latency.
 
 Practical tuning guidance:
 
@@ -114,6 +119,7 @@ Each per-seed run folder also contains:
 - `config.yaml`: resolved config used for that run.
 - `schedule.csv`: generated invocation schedule.
 - `invocations.csv`: invocation-level ground truth, decisions, predicted values, and chosen latency.
+- `invocations.csv` also includes exploration fields: `was_exploration`, `exploration_mode`, `idle_gap_bin`, and `bin_support_before`.
 - `summary.csv`: one row per policy for that run.
 - `summary_aggregate.csv`: same run grouped by scenario and policy.
 - `latency_cdf.png`: full latency distribution by policy.
@@ -144,6 +150,8 @@ The main metrics are:
 - `bad_offloads`: number of times the policy chose offload when actual remote latency was worse than actual local latency.
 - `bad_locals`: number of times the policy stayed local when offloading would have been faster.
 - `offload_ratio`: fraction of invocations sent remote.
+- `exploration_ratio`: fraction of invocations that were forced exploration probes.
+- `exploration_offloads`: count of exploratory offloads.
 - `coldstart_rate_offloaded`: cold-start rate among only the invocations that were actually offloaded.
 - `decision_switch_count`: how often the policy flipped between local and offload.
 - `mean_network_prediction_error_ms`: average error between predicted network delay and observed network delay.
@@ -318,3 +326,36 @@ uv run --python 3.12 python scripts/run_one.py --config configs/base.yaml --over
 ```powershell
 uv run --python 3.12 pytest
 ```
+
+
+
+### Smoke test 1 case
+
+  Second, even the new smoke run is still not directly comparable to the
+  new batch:
+
+  - smoke run: outputs/runs/exploration_smoke/summary.csv
+  - new batch: outputs/runs/batch_20260422_225058/aggregate_summary.csv
+
+  They differ in scope:
+
+  - exploration_smoke is one run only: base config, mixed schedule, seed=7
+  - batch_20260422_225058 is an aggregate over multiple scenarios and
+    seeds: stable, bursty, long_idle x 7, 13, 29
+
+  So:
+
+  - smoke run = one specific case
+  - batch run = average over many cases
+
+To reproduce my smoke result exactly, run:
+
+```
+uv run --python 3.12 python -m src.main --config configs/base.yaml --seed 7 --output-dir outputs/runs/base_1
+```
+
+  Then inspect:
+
+  - outputs/runs/exploration_smoke/summary.csv
+  - outputs/runs/exploration_smoke/p95_p99.png
+  - outputs/runs/exploration_smoke/bad_decisions.png

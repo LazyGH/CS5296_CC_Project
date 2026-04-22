@@ -18,6 +18,8 @@ def aggregate_summary(summary_df: pd.DataFrame) -> pd.DataFrame:
         "bad_offloads",
         "bad_locals",
         "offload_ratio",
+        "exploration_ratio",
+        "exploration_offloads",
         "coldstart_rate_offloaded",
         "decision_switch_count",
         "mean_network_prediction_error_ms",

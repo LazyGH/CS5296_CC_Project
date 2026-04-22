@@ -25,6 +25,10 @@ class PolicyDecision:
     estimated_network_delay_ms: float
     predicted_cold_probability: float
     low_support_estimate: bool
+    was_exploration: bool = False
+    exploration_mode: str = "disabled"
+    idle_gap_bin: int = -1
+    bin_support_before: int = 0
 
 
 class NetworkPredictor:
@@ -53,10 +57,13 @@ class NetworkPredictor:
 
 
 class BasePolicy(ABC):
-    def __init__(self, policy_name: str, config: ExperimentConfig) -> None:
+    def __init__(self, policy_name: str, config: ExperimentConfig, seed: int = 0) -> None:
         self.policy_name = policy_name
         self.config = config
         self.previous_action = "local"
+        self.seed = seed
+        self.random = np.random.default_rng(seed)
+        self.exploration_steps = 0
         self.network_predictor = NetworkPredictor(
             alpha=config.policy.ema_alpha,
             window=config.policy.jitter_window,
@@ -86,3 +93,50 @@ class BasePolicy(ABC):
     def _choose_action(self, estimated_remote_latency_ms: float, expected_local_latency_ms: float) -> str:
         margin = self.config.policy.hysteresis_ms
         return "offload" if estimated_remote_latency_ms < (expected_local_latency_ms - margin) else "local"
+
+    def _exploration_allowed(self, estimated_remote_latency_ms: float, expected_local_latency_ms: float) -> bool:
+        safety_margin = self.config.policy.exploration_safety_margin_ms
+        return estimated_remote_latency_ms <= expected_local_latency_ms + safety_margin
+
+    def _apply_coldstart_exploration(
+        self,
+        context: DecisionContext,
+        estimated_remote_latency_ms: float,
+        predicted_cold_probability: float,
+        estimated_network_delay_ms: float,
+        low_support_estimate: bool,
+    ) -> PolicyDecision:
+        bin_index = self.cold_estimator.estimate(context.idle_gap_ms)[1]
+        support = self.cold_estimator.get_support(bin_index)
+        action = self._choose_action(estimated_remote_latency_ms, context.expected_local_latency_ms)
+        was_exploration = False
+        exploration_mode = "disabled"
+
+        if self._exploration_allowed(estimated_remote_latency_ms, context.expected_local_latency_ms):
+            configured_mode = self.config.policy.exploration_mode
+            if configured_mode == "per_bin_bootstrap":
+                if support < self.config.policy.bootstrap_offloads_per_bin:
+                    action = "offload"
+                    was_exploration = True
+                    exploration_mode = configured_mode
+            elif configured_mode == "epsilon_greedy":
+                epsilon = self.config.policy.epsilon_exploration * (
+                    self.config.policy.exploration_decay ** self.exploration_steps
+                )
+                if self.random.random() < epsilon:
+                    action = "offload"
+                    was_exploration = True
+                    exploration_mode = configured_mode
+
+        self.exploration_steps += 1
+        return PolicyDecision(
+            action=action,
+            estimated_remote_latency_ms=estimated_remote_latency_ms,
+            estimated_network_delay_ms=estimated_network_delay_ms,
+            predicted_cold_probability=predicted_cold_probability,
+            low_support_estimate=low_support_estimate,
+            was_exploration=was_exploration,
+            exploration_mode=exploration_mode,
+            idle_gap_bin=bin_index,
+            bin_support_before=support,
+        )

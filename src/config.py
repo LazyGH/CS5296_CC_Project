@@ -59,6 +59,11 @@ class PolicyConfig:
     hysteresis_ms: float
     static_threshold_ms: float
     support_warning_threshold: int
+    exploration_mode: str
+    bootstrap_offloads_per_bin: int
+    epsilon_exploration: float
+    exploration_decay: float
+    exploration_safety_margin_ms: float
 
 
 @dataclass(slots=True)
@@ -141,6 +146,11 @@ def config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
     if invalid_policies:
         raise ValueError(f"Unsupported policies: {', '.join(invalid_policies)}")
 
+    exploration_mode = str(data["policy"].get("exploration_mode", "disabled"))
+    allowed_exploration_modes = {"disabled", "per_bin_bootstrap", "epsilon_greedy"}
+    if exploration_mode not in allowed_exploration_modes:
+        raise ValueError(f"Unsupported exploration mode: {exploration_mode}")
+
     return ExperimentConfig(
         experiment_name=str(data["experiment_name"]),
         output_root=str(data["output_root"]),
@@ -185,6 +195,11 @@ def config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
             hysteresis_ms=float(data["policy"]["hysteresis_ms"]),
             static_threshold_ms=float(data["policy"]["static_threshold_ms"]),
             support_warning_threshold=int(data["policy"]["support_warning_threshold"]),
+            exploration_mode=exploration_mode,
+            bootstrap_offloads_per_bin=int(data["policy"].get("bootstrap_offloads_per_bin", 3)),
+            epsilon_exploration=float(data["policy"].get("epsilon_exploration", 0.05)),
+            exploration_decay=float(data["policy"].get("exploration_decay", 1.0)),
+            exploration_safety_margin_ms=float(data["policy"].get("exploration_safety_margin_ms", 1000.0)),
         ),
     )
 

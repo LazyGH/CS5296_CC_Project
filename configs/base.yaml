@@ -42,3 +42,8 @@ policy:
   hysteresis_ms: 5
   static_threshold_ms: 60
   support_warning_threshold: 3
+  exploration_mode: per_bin_bootstrap
+  bootstrap_offloads_per_bin: 3
+  epsilon_exploration: 0.05
+  exploration_decay: 1.0
+  exploration_safety_margin_ms: 1000

@@ -4,8 +4,8 @@ from src.policies.base import BasePolicy, DecisionContext, PolicyDecision
 
 
 class StaticThresholdPolicy(BasePolicy):
-    def __init__(self, config) -> None:
-        super().__init__("static_threshold", config)
+    def __init__(self, config, seed: int = 0) -> None:
+        super().__init__("static_threshold", config, seed=seed)
 
     def decide(self, context: DecisionContext) -> PolicyDecision:
         action = (

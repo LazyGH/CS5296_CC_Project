@@ -60,6 +60,8 @@ def summarize_invocations(df: pd.DataFrame) -> dict[str, float | int | str]:
         "bad_offloads": int(df["bad_offload"].sum()),
         "bad_locals": int(df["bad_local"].sum()),
         "offload_ratio": float(offloaded.mean()),
+        "exploration_ratio": float(df["was_exploration"].mean()),
+        "exploration_offloads": int(df["was_exploration"].sum()),
         "coldstart_rate_offloaded": float(df.loc[offloaded, "was_cold"].mean()) if offloaded.any() else 0.0,
         "decision_switch_count": int(df["switch"].sum()),
         "mean_network_prediction_error_ms": float(df["network_prediction_error_ms"].mean()),
