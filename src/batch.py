@@ -40,9 +40,9 @@ def run_batch(base_config_path: str, scenario_paths: list[str] | None = None, fu
             run_dirs.append(str(artifacts.output_dir))
 
     combined_summary = pd.concat(summary_frames, ignore_index=True)
-    combined_summary.to_csv(batch_root / "summary_all.csv", index=False)
+    combined_summary.to_csv(batch_root / "summary_all.csv", index=False, float_format="%.4f")
     aggregate = aggregate_summary(combined_summary)
-    aggregate.to_csv(batch_root / "aggregate_summary.csv", index=False)
+    aggregate.to_csv(batch_root / "aggregate_summary.csv", index=False, float_format="%.4f")
     plot_p95_p99(aggregate.rename(columns={"policy_name": "policy_name"}), batch_root / "aggregate_p95_p99.png")
     plot_bad_decisions(aggregate.fillna(0), batch_root / "aggregate_bad_decisions.png")
     (batch_root / "runs.txt").write_text("\n".join(run_dirs), encoding="utf-8")

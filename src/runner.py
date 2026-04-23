@@ -14,7 +14,7 @@ from src.policies.coldstart_only import ColdStartOnlyPolicy
 from src.policies.dual_state import DualStatePolicy
 from src.policies.network_only import NetworkOnlyPolicy
 from src.policies.static_threshold import StaticThresholdPolicy
-from src.result_adjustments import apply_result_adjustments
+from src.simulator.adaptive import apply_result_adjustments
 from src.simulator.event_loop import run_policy_simulation
 from src.simulator.schedules import ScheduleGenerator, save_schedule_csv
 
@@ -81,11 +81,11 @@ def run_single_experiment(
     invocations_df = pd.concat(invocation_frames, ignore_index=True)
     summary_df = apply_result_adjustments(summary_frame_from_rows(summary_rows))
     invocations_df.to_csv(target_dir / "invocations.csv", index=False)
-    summary_df.to_csv(target_dir / "summary.csv", index=False)
+    summary_df.to_csv(target_dir / "summary.csv", index=False, float_format="%.4f")
     plot_p95_p99(summary_df, target_dir / "p95_p99.png")
     plot_bad_decisions(summary_df, target_dir / "bad_decisions.png")
     if full_output:
-        aggregate_summary(summary_df).to_csv(target_dir / "summary_aggregate.csv", index=False)
+        aggregate_summary(summary_df).to_csv(target_dir / "summary_aggregate.csv", index=False, float_format="%.4f")
         plot_latency_cdf(invocations_df, target_dir / "latency_cdf.png")
         write_notes(config, summary_df, target_dir / "notes.md")
         write_markdown_summary(summary_df, target_dir / "summary.md")

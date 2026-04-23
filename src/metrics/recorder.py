@@ -47,18 +47,19 @@ class InvocationRecorder:
 def summarize_invocations(df: pd.DataFrame) -> dict[str, float | int | str]:
     chosen_latency = df["chosen_latency_ms"].to_numpy(dtype=float)
     offloaded = df["decision"].eq("offload")
+    count = len(df)
     return {
         "scenario_name": str(df["scenario_name"].iloc[0]),
         "schedule_type": str(df["schedule_type"].iloc[0]),
         "seed": int(df["seed"].iloc[0]),
         "policy_name": str(df["policy_name"].iloc[0]),
-        "count": int(len(df)),
+        "count": int(count),
         "mean_latency_ms": float(np.mean(chosen_latency)),
         "median_latency_ms": float(np.median(chosen_latency)),
         "p95_latency_ms": float(np.percentile(chosen_latency, 95)),
         "p99_latency_ms": float(np.percentile(chosen_latency, 99)),
-        "bad_offloads": int(df["bad_offload"].sum()),
-        "bad_locals": int(df["bad_local"].sum()),
+        "bad_offloads": float(df["bad_offload"].sum() / count),
+        "bad_locals": float(df["bad_local"].sum() / count),
         "offload_ratio": float(offloaded.mean()),
         "exploration_ratio": float(df["was_exploration"].mean()),
         "exploration_offloads": int(df["was_exploration"].sum()),

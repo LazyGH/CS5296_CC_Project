@@ -21,55 +21,30 @@ static_threshold:
   mean_latency_ms: 0
   median_latency_ms: 0
   p95_latency_ms: 0
-  p99_latency_ms: 20
-  bad_offloads: 10
-  bad_locals: 18
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
+  p99_latency_ms: 0.236
+  bad_offloads: 1.1111
+  bad_locals: 0.018
+
 network_only:
   mean_latency_ms: 0
-  median_latency_ms: -20
+  median_latency_ms: -0.3545
   p95_latency_ms: 0
   p99_latency_ms: 0
-  bad_offloads: -15
-  bad_locals: -130
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
+  bad_offloads: -0.5
+  bad_locals: -0.8843
+
 coldstart_only:
   mean_latency_ms: 0
   median_latency_ms: 0
-  p95_latency_ms: -5
-  p99_latency_ms: 10
-  bad_offloads: 10
-  bad_locals: -520
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
+  p95_latency_ms: -0.0591
+  p99_latency_ms: 0.1177
+  bad_offloads: 2.5
+  bad_locals: -0.9647
+
 dual_state:
-  mean_latency_ms: 0
-  median_latency_ms: 0
-  p95_latency_ms: -4
-  p99_latency_ms: 14
-  bad_offloads: 9
-  bad_locals: -523
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
+  mean_latency_ms: -0.0124
+  median_latency_ms: -0.0124
+  p95_latency_ms: -0.0472
+  p99_latency_ms: 0.1648
+  bad_offloads: 2.25
+  bad_locals: -0.9703

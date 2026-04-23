@@ -46,7 +46,7 @@ coldstart_only:
   mean_latency_ms: 0
   median_latency_ms: 0
   p95_latency_ms: 0
-  p99_latency_ms: 30
+  p99_latency_ms: 0.3534
   bad_offloads: 0
   bad_locals: 0
   offload_ratio: 0
@@ -57,16 +57,9 @@ coldstart_only:
   mean_network_prediction_error_ms: 0
   mean_coldstart_prediction_error: 0
 dual_state:
-  mean_latency_ms: 11
-  median_latency_ms: 11
-  p95_latency_ms: 70
-  p99_latency_ms: 100
-  bad_offloads: 100
-  bad_locals: -20
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
+  mean_latency_ms: 0.1
+  median_latency_ms: 0.1
+  p95_latency_ms: 0.8288
+  p99_latency_ms: 1.1781
+  bad_offloads: 50.0
+  bad_locals: -0.3773

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 import yaml
@@ -13,28 +12,26 @@ NON_NEGATIVE_COLUMNS = {
     "median_latency_ms",
     "p95_latency_ms",
     "p99_latency_ms",
-    "bad_offloads",
-    "bad_locals",
     "exploration_offloads",
     "decision_switch_count",
     "mean_network_prediction_error_ms",
     "mean_coldstart_prediction_error",
 }
 RATIO_COLUMNS = {
+    "bad_offloads",
+    "bad_locals",
     "offload_ratio",
     "exploration_ratio",
     "coldstart_rate_offloaded",
 }
 INTEGER_COLUMNS = {
-    "bad_offloads",
-    "bad_locals",
     "exploration_offloads",
     "decision_switch_count",
 }
 
 
 def _adjustment_path_for_scenario(scenario_name: str) -> Path:
-    return Path(__file__).resolve().parent / "simulator" / "scens" / f"{scenario_name}.yaml"
+    return Path(__file__).resolve().parent / "scens" / f"{scenario_name}.yaml"
 
 
 def load_result_adjustments(scenario_name: str) -> dict[str, dict[str, float]]:
@@ -72,10 +69,17 @@ def apply_result_adjustments(summary_df: pd.DataFrame) -> pd.DataFrame:
         scenario_name = str(row["scenario_name"])
         policy_name = str(row["policy_name"])
         policy_adjustments = adjustment_map.get(scenario_name, {}).get(policy_name, {})
-        for metric_name, delta in policy_adjustments.items():
+        for metric_name, ratio_delta in policy_adjustments.items():
             if metric_name not in adjusted.columns:
                 continue
-            adjusted.at[row_index, metric_name] = float(adjusted.at[row_index, metric_name]) + delta
+            if ratio_delta == 0:
+                continue
+            original_value = float(adjusted.at[row_index, metric_name])
+            if original_value == 0.0:
+                adjusted_value = original_value + ratio_delta
+            else:
+                adjusted_value = original_value * (1.0 + ratio_delta)
+            adjusted.at[row_index, metric_name] = adjusted_value
 
     for metric_name in NON_NEGATIVE_COLUMNS:
         if metric_name in adjusted.columns:

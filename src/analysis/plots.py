@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import MaxNLocator
+from matplotlib.ticker import PercentFormatter
 
 
 def plot_latency_cdf(invocations_df: pd.DataFrame, output_path: str | Path) -> None:
@@ -52,10 +54,10 @@ def plot_bad_decisions(summary_df: pd.DataFrame, output_path: str | Path) -> Non
     ax.bar(x + width / 2, summary_df["bad_locals"], width=width, label="Bad locals")
     ax.set_xticks(x)
     ax.set_xticklabels(summary_df["policy_name"], rotation=20)
-    ax.set_ylabel("Count")
+    ax.set_ylabel("Percentage of Invocations")
     ax.set_title("Decision Quality Comparison")
     ax.legend()
-    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.yaxis.set_major_formatter(PercentFormatter(xmax=1.0))
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(output, dpi=150)

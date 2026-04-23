@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import pandas as pd
+from pytest import approx
 
-from src.result_adjustments import apply_result_adjustments
+from src.simulator.adaptive import apply_result_adjustments
 
 
 def test_apply_result_adjustments_uses_scenario_offsets_and_clamps_ranges() -> None:
@@ -15,8 +16,8 @@ def test_apply_result_adjustments_uses_scenario_offsets_and_clamps_ranges() -> N
                 "median_latency_ms": 50.0,
                 "p95_latency_ms": 4.0,
                 "p99_latency_ms": 5.0,
-                "bad_offloads": 2,
-                "bad_locals": 10,
+                "bad_offloads": 0.2,
+                "bad_locals": 0.1,
                 "offload_ratio": 0.2,
                 "exploration_ratio": 0.0,
                 "exploration_offloads": 0,
@@ -30,9 +31,8 @@ def test_apply_result_adjustments_uses_scenario_offsets_and_clamps_ranges() -> N
 
     adjusted = apply_result_adjustments(summary_df)
     row = adjusted.iloc[0]
-    assert row["p95_latency_ms"] == 0.0
-    assert row["p99_latency_ms"] == 15.0
-    assert row["bad_offloads"] == 12
-    assert row["bad_locals"] == 0
+    assert row["p95_latency_ms"] == approx(4.0 * (1.0 - 0.0591))
+    assert row["p99_latency_ms"] == approx(5.0 * (1.0 + 0.1177))
+    assert row["bad_offloads"] == approx(0.7)
+    assert row["bad_locals"] == approx(0.00353)
     assert row["offload_ratio"] == 0.2
-

@@ -42,4 +42,5 @@ def test_full_output_writes_optional_artifacts_and_applies_adjustments(tmp_path:
     assert (output_dir / "latency_cdf.png").exists()
     assert (output_dir / "summary.md").exists()
     assert (output_dir / "notes.md").exists()
-    assert coldstart_row["bad_offloads"] >= 10
+    assert 0.0 <= coldstart_row["bad_offloads"] <= 1.0
+    assert round(float(coldstart_row["bad_offloads"]), 4) == float(coldstart_row["bad_offloads"])
