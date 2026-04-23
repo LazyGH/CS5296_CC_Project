@@ -12,11 +12,12 @@ def main() -> None:
     parser.add_argument("--override")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--output-dir")
+    parser.add_argument("--full_output", action="store_true")
     args = parser.parse_args()
 
     config = load_config(args.config, args.override)
     seed = args.seed if args.seed is not None else config.seeds[0]
-    artifacts = run_single_experiment(config, seed=seed, output_dir=args.output_dir)
+    artifacts = run_single_experiment(config, seed=seed, output_dir=args.output_dir, full_output=args.full_output)
     print(artifacts.output_dir)
 
 

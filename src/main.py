@@ -12,6 +12,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--override", help="Optional scenario override YAML.")
     parser.add_argument("--seed", type=int, help="Optional explicit seed. Defaults to the first config seed.")
     parser.add_argument("--output-dir", help="Optional explicit output directory.")
+    parser.add_argument("--full_output", action="store_true", help="Write all auxiliary output artifacts.")
     return parser
 
 
@@ -19,7 +20,12 @@ def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config, args.override)
     seed = args.seed if args.seed is not None else config.seeds[0]
-    artifacts = run_single_experiment(config=config, seed=seed, output_dir=args.output_dir)
+    artifacts = run_single_experiment(
+        config=config,
+        seed=seed,
+        output_dir=args.output_dir,
+        full_output=args.full_output,
+    )
     print(artifacts.output_dir)
 
 

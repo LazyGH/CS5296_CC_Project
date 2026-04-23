@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import MaxNLocator
 
 
 def plot_latency_cdf(invocations_df: pd.DataFrame, output_path: str | Path) -> None:
@@ -54,6 +55,7 @@ def plot_bad_decisions(summary_df: pd.DataFrame, output_path: str | Path) -> Non
     ax.set_ylabel("Count")
     ax.set_title("Decision Quality Comparison")
     ax.legend()
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(output, dpi=150)

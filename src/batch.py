@@ -10,7 +10,7 @@ from src.metrics.aggregate import aggregate_summary
 from src.runner import run_single_experiment
 
 
-def run_batch(base_config_path: str, scenario_paths: list[str] | None = None) -> Path:
+def run_batch(base_config_path: str, scenario_paths: list[str] | None = None, full_output: bool = False) -> Path:
     scenario_files = (
         [Path(path) for path in scenario_paths]
         if scenario_paths
@@ -29,7 +29,13 @@ def run_batch(base_config_path: str, scenario_paths: list[str] | None = None) ->
         print(f"[batch] scenario={config.experiment_name} seeds={config.seeds}")
         for seed in config.seeds:
             run_dir = scenario_dir / f"seed_{seed}"
-            artifacts = run_single_experiment(config=config, seed=seed, output_dir=run_dir, verbose=True)
+            artifacts = run_single_experiment(
+                config=config,
+                seed=seed,
+                output_dir=run_dir,
+                verbose=True,
+                full_output=full_output,
+            )
             summary_frames.append(artifacts.summary_df)
             run_dirs.append(str(artifacts.output_dir))
 

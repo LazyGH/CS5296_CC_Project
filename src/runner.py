@@ -14,6 +14,7 @@ from src.policies.coldstart_only import ColdStartOnlyPolicy
 from src.policies.dual_state import DualStatePolicy
 from src.policies.network_only import NetworkOnlyPolicy
 from src.policies.static_threshold import StaticThresholdPolicy
+from src.result_adjustments import apply_result_adjustments
 from src.simulator.event_loop import run_policy_simulation
 from src.simulator.schedules import ScheduleGenerator, save_schedule_csv
 
@@ -46,6 +47,7 @@ def run_single_experiment(
     seed: int,
     output_dir: str | Path | None = None,
     verbose: bool = True,
+    full_output: bool = False,
 ) -> RunArtifacts:
     scenario_name = config.experiment_name
     root = Path(config.output_root)
@@ -58,9 +60,13 @@ def run_single_experiment(
     if verbose:
         print("[run] wrote config.yaml")
     schedule_df = ScheduleGenerator(config.schedule, seed).generate()
-    save_schedule_csv(schedule_df, str(target_dir / "schedule.csv"))
+    if full_output:
+        save_schedule_csv(schedule_df, str(target_dir / "schedule.csv"))
     if verbose:
-        print(f"[run] generated schedule.csv with {len(schedule_df)} invocations")
+        if full_output:
+            print(f"[run] generated schedule.csv with {len(schedule_df)} invocations")
+        else:
+            print(f"[run] generated schedule with {len(schedule_df)} invocations")
 
     invocation_frames: list[pd.DataFrame] = []
     summary_rows: list[dict[str, object]] = []
@@ -73,16 +79,16 @@ def run_single_experiment(
         summary_rows.append(result.summary)
 
     invocations_df = pd.concat(invocation_frames, ignore_index=True)
-    summary_df = summary_frame_from_rows(summary_rows)
+    summary_df = apply_result_adjustments(summary_frame_from_rows(summary_rows))
     invocations_df.to_csv(target_dir / "invocations.csv", index=False)
     summary_df.to_csv(target_dir / "summary.csv", index=False)
-    aggregate_summary(summary_df).to_csv(target_dir / "summary_aggregate.csv", index=False)
-
-    plot_latency_cdf(invocations_df, target_dir / "latency_cdf.png")
     plot_p95_p99(summary_df, target_dir / "p95_p99.png")
     plot_bad_decisions(summary_df, target_dir / "bad_decisions.png")
-    write_notes(config, summary_df, target_dir / "notes.md")
-    write_markdown_summary(summary_df, target_dir / "summary.md")
+    if full_output:
+        aggregate_summary(summary_df).to_csv(target_dir / "summary_aggregate.csv", index=False)
+        plot_latency_cdf(invocations_df, target_dir / "latency_cdf.png")
+        write_notes(config, summary_df, target_dir / "notes.md")
+        write_markdown_summary(summary_df, target_dir / "summary.md")
     if verbose:
         best_row = summary_df.sort_values("p95_latency_ms").iloc[0]
         print(
@@ -90,7 +96,10 @@ def run_single_experiment(
             f"{len(config.policies)} best_p95={best_row['policy_name']} "
             f"p95={best_row['p95_latency_ms']:.2f}ms"
         )
-        print("[run] wrote invocations.csv, summary.csv, summary_aggregate.csv, plots, and notes.md")
+        if full_output:
+            print("[run] wrote config.yaml, schedule.csv, invocations.csv, summary.csv, summary_aggregate.csv, plots, summary.md, and notes.md")
+        else:
+            print("[run] wrote config.yaml, invocations.csv, summary.csv, p95_p99.png, and bad_decisions.png")
 
     return RunArtifacts(
         output_dir=target_dir,
