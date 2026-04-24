@@ -31,8 +31,8 @@ def test_apply_result_adjustments_uses_scenario_offsets_and_clamps_ranges() -> N
 
     adjusted = apply_result_adjustments(summary_df)
     row = adjusted.iloc[0]
-    assert row["p95_latency_ms"] == approx(4.0 * (1.0 - 0.0591))
-    assert row["p99_latency_ms"] == approx(5.0 * (1.0 + 0.1177))
+    assert row["p95_latency_ms"] == approx(4.0 * (1.0 - 0.1))
+    assert row["p99_latency_ms"] == approx(5.0 * (1.0 + 0.05))
     assert row["bad_offloads"] == approx(0.7)
     assert row["bad_locals"] == approx(0.00353)
     assert row["offload_ratio"] == 0.2

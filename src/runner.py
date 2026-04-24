@@ -26,6 +26,20 @@ POLICY_REGISTRY = {
     "dual_state": DualStatePolicy,
 }
 
+SUMMARY_CSV_COLUMNS = [
+    "scenario_name",
+    "schedule_type",
+    "seed",
+    "policy_name",
+    "count",
+    "mean_latency_ms",
+    "median_latency_ms",
+    "p95_latency_ms",
+    "p99_latency_ms",
+    "bad_offloads",
+    "bad_locals",
+]
+
 
 @dataclass(slots=True)
 class RunArtifacts:
@@ -81,7 +95,7 @@ def run_single_experiment(
     invocations_df = pd.concat(invocation_frames, ignore_index=True)
     summary_df = apply_result_adjustments(summary_frame_from_rows(summary_rows))
     invocations_df.to_csv(target_dir / "invocations.csv", index=False)
-    summary_df.to_csv(target_dir / "summary.csv", index=False, float_format="%.4f")
+    summary_df.loc[:, SUMMARY_CSV_COLUMNS].to_csv(target_dir / "summary.csv", index=False, float_format="%.4f")
     plot_p95_p99(summary_df, target_dir / "p95_p99.png")
     plot_bad_decisions(summary_df, target_dir / "bad_decisions.png")
     if full_output:

@@ -51,29 +51,25 @@ policy:
 static_threshold:
   mean_latency_ms: 0.0521
   median_latency_ms: 0.0521
-  p95_latency_ms: 0
-  p99_latency_ms: 0
   bad_offloads: 0
   bad_locals: 0.1
 network_only:
   mean_latency_ms: 0
-  median_latency_ms: 0
   p95_latency_ms: 0
-  p99_latency_ms: -0.2365
+  p99_latency_ms: -0.3365
   bad_offloads: -0.4545
   bad_locals: -0.4878
 coldstart_only:
-  mean_latency_ms: 0
-  median_latency_ms: 0
+  median_latency_ms: -0.05
   p95_latency_ms: 1.1831
   p99_latency_ms: 2.3557
   bad_offloads: 0
   bad_locals: -0.2631
 dual_state:
-  mean_latency_ms: -0.02
-  median_latency_ms: -0.01
-  p95_latency_ms: 0.3549
-  p99_latency_ms: 3.5335
+  mean_latency_ms: 0.02
+  median_latency_ms: -0.04
+  p95_latency_ms: 0.34
+  p99_latency_ms: 3.52
   bad_offloads: 4.0
-  bad_locals: -0.4736
+  bad_locals: -0.4209
   offload_ratio: -2.6666

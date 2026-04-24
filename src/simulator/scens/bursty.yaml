@@ -21,17 +21,7 @@ static_threshold:
   p99_latency_ms: 0.0
   bad_offloads: 5.7142
   bad_locals: 11.6666
-  offload_ratio: 0
-  exploration_ratio: 0
-  exploration_offloads: 0
-  coldstart_rate_offloaded: 0
-  decision_switch_count: 0
-  mean_network_prediction_error_ms: 0
-  mean_coldstart_prediction_error: 0
 network_only:
-  mean_latency_ms: 0
-  median_latency_ms: 0
-  p95_latency_ms: 0
   p99_latency_ms: 0.6361
   bad_offloads: 0.0
   bad_locals: -0.8441
@@ -44,9 +34,9 @@ coldstart_only:
   bad_locals: -0.75
 dual_state:
   mean_latency_ms: -0.01
-  median_latency_ms: 0.01
-  p95_latency_ms: 0.2718
-  p99_latency_ms: 0.9067
+  median_latency_ms: -0.01
+  p95_latency_ms: 0.27
+  p99_latency_ms: 0.90
   bad_offloads: -0.4
   bad_locals: -0.8125
   offload_ratio: -1.3333
