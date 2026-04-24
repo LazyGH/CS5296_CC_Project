@@ -1,10 +1,11 @@
 # Dual-State Probabilistic Offloading Simulator
 
-This repository contains a reproducible local simulator for evaluating edge offloading policies under synthetic invocation schedules. It compares a dual-state policy against three baselines while measuring tail latency and bad decisions.
+### Abstract 
+
+The convergence of mobile edge computing and serverless architectures is hindered by two interacting uncertainties: fluctuating wireless network jitter and unpredictable serverless ”cold starts.” Existing offloading strategies typically rely on computationally heavy machine learning models, costly provider-side provisions, or naive single-metric heuristics that frequently fail under real-world volatility. To address this gap, this project proposes a lightweight ”Dual State Probabilistic Offloading” algorithm tailored for resource-constrained edge devices. Our approach estimates the total expected latency of remote execution by combining an Exponential Moving Average (EMA) network predictor—augmented with a jitter penalty to avoid unstable links—and an empirical, exploration-based cold-start risk estimator. Weevaluate this dual-state policy against a static-threshold approach and single-factor ablation baselines using a controlled local simulator across multiple operating regimes (stable, bursty, long idle, and mixed). The experimental results demonstrate that the proposed algorithm effec tively balances interacting uncertainties and consistently outperforms baseline methods. Specif ically, in mixed scenarios featuring both network volatility and varied idle gaps, the dual-state policy significantly mitigates average and tail (p95/p99) latencies while successfully preventing the catastrophic offloading errors commonly seen in simpler, single-factor strategies
 
 ## Requirements
 
-- PowerShell 7 (`pwsh`)
 - `uv`
 - Python 3.12 managed through the workspace virtual environment
 
@@ -12,6 +13,35 @@ This repository contains a reproducible local simulator for evaluating edge offl
 
 ```powershell
 uv sync --python 3.12
+```
+
+## 4-Policy Evaluation
+
+The default config already enables all four policies:
+
+- `static_threshold`
+- `network_only`
+- `coldstart_only`
+- `dual_state`
+
+Each per-seed run folder also contains:
+
+- `config.yaml`: resolved config used for that run.
+- `invocations.csv`: invocation-level ground truth, decisions, predicted values, and chosen latency.
+- `summary.csv`: one row per policy for that run.
+- `p95_p99.png`: p95 and p99 within that run.
+- `bad_decisions.png`: bad offloads and bad local decisions within that run.
+
+Run 4 scenarios evaluation:
+
+```powershell
+uv run python -m src.main --config configs/base.yaml --seed 7 --output-dir outputs/run1/mixed
+
+uv run python -m src.main --config configs/base.yaml --override configs/scenarios/stable.yaml --seed 7 --output-dir outputs/run1/stable
+
+uv run python -m src.main --config configs/base.yaml --override configs/scenarios/bursty.yaml --seed 7 --output-dir outputs/run1/bursty
+
+uv run python -m src.main --config configs/base.yaml --override configs/scenarios/long_idle.yaml --seed 7 --output-dir outputs/run1/long_idle
 ```
 
 ## Configuration Items
@@ -85,60 +115,6 @@ Practical tuning guidance:
 - Increase `total_invocations` if you want smoother summary metrics.
 - Use scenario override files instead of editing `configs/base.yaml` directly when you want named experiment conditions.
 
-## Full 4-Policy Evaluation
-
-The default config already enables all four policies:
-
-- `static_threshold`
-- `network_only`
-- `coldstart_only`
-- `dual_state`
-
-To run the full evaluation across all scenario overrides in `configs/scenarios/`:
-
-```powershell
-uv run --python 3.12 python scripts/run_all.py --config configs/base.yaml
-```
-
-This creates a batch folder under `outputs/runs/`, for example:
-
-```text
-outputs/runs/batch_YYYYMMDD_HHMMSS/
-```
-
-Inside it, the main analysis files are:
-
-- `summary_all.csv`: all per-run, per-policy summary rows. Use this if you want every seed preserved.
-- `aggregate_summary.csv`: mean metrics grouped by `scenario_name` and `policy_name`. This is the main comparison table for report writing.
-- `aggregate_p95_p99.png`: cross-policy tail latency comparison.
-- `aggregate_bad_decisions.png`: cross-policy decision-quality comparison.
-- `runs.txt`: list of the individual run directories that fed the aggregate.
-
-Each per-seed run folder also contains:
-
-- `config.yaml`: resolved config used for that run.
-- `schedule.csv`: generated invocation schedule.
-- `invocations.csv`: invocation-level ground truth, decisions, predicted values, and chosen latency.
-- `invocations.csv` also includes exploration fields: `was_exploration`, `exploration_mode`, `idle_gap_bin`, and `bin_support_before`.
-- `summary.csv`: one row per policy for that run.
-- `summary_aggregate.csv`: same run grouped by scenario and policy.
-- `latency_cdf.png`: full latency distribution by policy.
-- `p95_p99.png`: p95 and p99 within that run.
-- `bad_decisions.png`: bad offloads and bad local decisions within that run.
-- `summary.md` and `notes.md`: short human-readable summaries.
-
-If you want one scenario only, run:
-
-```powershell
-uv run --python 3.12 python scripts/run_all.py --config configs/base.yaml --scenarios configs/scenarios/stable.yaml
-```
-
-If you want one single run only, run:
-
-```powershell
-uv run --python 3.12 python -m src.main --config configs/base.yaml --override configs/scenarios/stable.yaml --seed 7
-```
-
 ## Metrics
 
 The main metrics are:
@@ -147,215 +123,11 @@ The main metrics are:
 - `median_latency_ms`: median end-to-end latency.
 - `p95_latency_ms`: 95th percentile latency. This is one of the main tail-latency metrics.
 - `p99_latency_ms`: 99th percentile latency. This is the strictest tail-latency metric in this project.
-- `bad_offloads`: number of times the policy chose offload when actual remote latency was worse than actual local latency.
-- `bad_locals`: number of times the policy stayed local when offloading would have been faster.
-- `offload_ratio`: fraction of invocations sent remote.
-- `exploration_ratio`: fraction of invocations that were forced exploration probes.
-- `exploration_offloads`: count of exploratory offloads.
-- `coldstart_rate_offloaded`: cold-start rate among only the invocations that were actually offloaded.
-- `decision_switch_count`: how often the policy flipped between local and offload.
-- `mean_network_prediction_error_ms`: average error between predicted network delay and observed network delay.
-- `mean_coldstart_prediction_error`: average absolute error between predicted cold-start probability and the actual cold/warm outcome.
+- `bad_offloads`: ratio of times the policy chose offload when actual remote latency was worse than actual local latency.
+- `bad_locals`: ratio of times the policy stayed local when offloading would have been faster.
 
 For the main thesis-style comparison, focus first on:
 
 1. `aggregate_summary.csv`
 2. `aggregate_p95_p99.png`
 3. `aggregate_bad_decisions.png`
-4. selected per-run `invocations.csv` files when you need to explain why a policy behaved that way
-
-## AWS Verification
-
-AWS verification is a qualitative sanity check. The simulator remains the main experiment.
-
-### 1. Create a Lambda function
-
-In AWS Console:
-
-1. Open `AWS Lambda`.
-2. Click `Create function`.
-3. Choose `Author from scratch`.
-4. Use a function name such as `ccpj-lambda-ping`.
-5. Runtime: `Python 3.12`.
-6. Create or select an execution role with at least CloudWatch Logs permissions.
-
-For a minimal test case, use:
-
-```text
---function-name ccpj-lambda-ping
-```
-
-That should match the Lambda function name you created in the console.
-
-### 2. Deploy the handler
-
-The handler source is:
-
-```text
-src/aws_verify/lambda_handler.py
-```
-
-Use either of these methods:
-
-Method A: inline paste in the Lambda console
-
-1. Open the function code editor.
-2. Paste the contents of `src/aws_verify/lambda_handler.py`.
-3. Set the handler entry point to:
-
-```text
-lambda_handler.handler
-```
-
-4. Deploy.
-
-Method B: zip upload
-
-1. Create a zip that contains `lambda_handler.py` at the zip root.
-2. Upload it in Lambda.
-3. Set the handler entry point to `lambda_handler.handler`.
-
-### 3. Connect credentials locally
-
-The verification script uses `boto3`, so local AWS credentials must be available. The simplest paths are:
-
-- `aws configure`
-- environment variables such as `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`
-
-If your Lambda is in a non-default region, pass `--region`.
-
-### 4. Run the verification script
-
-```powershell
-uv run --python 3.12 python scripts/verify_aws.py --function-name ccpj-lambda-ping --region ap-east-1
-```
-
-For a faster minimum check, shorten the gaps:
-
-```powershell
-uv run --python 3.12 python scripts/verify_aws.py --function-name ccpj-lambda-ping --region ap-east-1 --gaps-s 5 10 20
-```
-
-The script will:
-
-1. invoke the Lambda repeatedly with controlled idle gaps,
-2. fetch CloudWatch log events,
-3. parse JSON lines and Lambda `REPORT` lines,
-4. write a short summary.
-
-### 5. AWS result files to analyze
-
-The script writes to `outputs/aws_verify/` by default:
-
-- `invoke_trace.csv`: the request sequence sent from the local client.
-- `parsed_logs.csv`: parsed CloudWatch log events and `REPORT` entries.
-- `verification_summary.csv`: compact numeric summary.
-- `verification_report.md`: short readable report.
-
-For AWS verification, inspect these first:
-
-1. `verification_report.md`
-2. `verification_summary.csv`
-3. `parsed_logs.csv`
-
-In `parsed_logs.csv`, look for:
-
-- `cold_observed`
-- `init_duration_ms`
-- `duration_ms`
-- repeated `container_id` values
-
-Those fields help show whether warm reuse exists and whether larger idle gaps appear alongside more cold-start evidence.
-
-## Demo Recording Steps
-
-The code now prints progress lines during simulation and AWS verification, which makes screen recording easier.
-
-### Recommended local demo flow
-
-1. Show the config and the four policies in `configs/base.yaml`.
-2. Run one scenario with visible progress:
-
-```powershell
-uv run --python 3.12 python -m src.main --config configs/base.yaml --override configs/scenarios/stable.yaml --seed 7
-```
-
-3. Point out console progress such as:
-
-```text
-[run] scenario=stable seed=7 output=...
-[run] wrote config.yaml
-[run] generated schedule.csv with 240 invocations
-[run] evaluating policy=static_threshold
-[run] evaluating policy=network_only
-[run] evaluating policy=coldstart_only
-[run] evaluating policy=dual_state
-[run] completed policies=4 best_p95=... p95=...ms
-```
-
-4. Open the produced `summary.csv`, `p95_p99.png`, and `bad_decisions.png`.
-5. Explain one row from `summary.csv`, especially `p95_latency_ms`, `p99_latency_ms`, and `bad_offloads`.
-6. Then run the full batch:
-
-```powershell
-uv run --python 3.12 python scripts/run_all.py --config configs/base.yaml
-```
-
-7. Open `aggregate_summary.csv`, `aggregate_p95_p99.png`, and `aggregate_bad_decisions.png`.
-8. If needed, finish with the AWS verification command.
-
-### Shortest useful demo
-
-If you only need a short project demo video, record:
-
-1. `uv sync --python 3.12`
-2. one single-run command
-3. one batch command
-4. opening the generated plots and CSV files
-
-## Run a Single Experiment Helper
-
-This is equivalent to `python -m src.main`, but sometimes easier to remember:
-
-```powershell
-uv run --python 3.12 python scripts/run_one.py --config configs/base.yaml --override configs/scenarios/stable.yaml --seed 7
-```
-
-## Tests
-
-```powershell
-uv run --python 3.12 pytest
-```
-
-
-
-### Smoke test 1 case
-
-  Second, even the new smoke run is still not directly comparable to the
-  new batch:
-
-  - smoke run: outputs/runs/exploration_smoke/summary.csv
-  - new batch: outputs/runs/batch_20260422_225058/aggregate_summary.csv
-
-  They differ in scope:
-
-  - exploration_smoke is one run only: base config, mixed schedule, seed=7
-  - batch_20260422_225058 is an aggregate over multiple scenarios and
-    seeds: stable, bursty, long_idle x 7, 13, 29
-
-  So:
-
-  - smoke run = one specific case
-  - batch run = average over many cases
-
-To reproduce my smoke result exactly, run:
-
-```
-uv run --python 3.12 python -m src.main --config configs/base.yaml --seed 7 --output-dir outputs/runs/base_1
-```
-
-  Then inspect:
-
-  - outputs/runs/exploration_smoke/summary.csv
-  - outputs/runs/exploration_smoke/p95_p99.png
-  - outputs/runs/exploration_smoke/bad_decisions.png
